@@ -3,19 +3,10 @@
 package main
 
 import (
-	"flag"
-	"log"
-	"os"
-
-	"github.com/nishanths/predeclared/internal/driver"
 	"github.com/nishanths/predeclared/passes/predeclared"
+	"golang.org/x/tools/go/analysis/singlechecker"
 )
 
 func main() {
-	log.SetFlags(0)
-	log.SetPrefix("predeclared: ")
-
-	a := predeclared.Analyzer
-	driver.ParseFlags("predeclared", a)
-	os.Exit(driver.Run(flag.Args(), a))
+	singlechecker.Main(predeclared.Analyzer)
 }

@@ -34,9 +34,15 @@ listed below for reference.
 
 # Usage
 
-The standalone predeclared command can be installed using 'go install'.
+The predeclared command can be installed using 'go install'.
 
 	go install github.com/nishanths/predeclared@latest
+
+The predeclared command can be used with the -vettool flag of 'go vet'.
+See 'go help vet' for more information.
+
+	go install github.com/nishanths/predeclared@latest
+	go vet -vettool=$(which predeclared)
 
 The Go package in the 'passes/predeclared' directory provides an
 analysis.Analyzer value that can be used by analysis driver
