@@ -16,11 +16,11 @@ func TestAnalyzer(t *testing.T) {
 		analysistest.Run(t, filepath.Join(testdata, "test"), Analyzer, patterns...)
 	}
 
-	run(t, func() { fMode = "ds" }, "test/foo")
-	run(t, func() { fMode = "ds" }, "test/testfiles")
-	run(t, func() { fMode = "ds"; fField = true }, "test/field")
-	run(t, func() { fMode = "ds"; fPkgLevel = true }, "test/pkglevel")
-	run(t, func() { fMode = "ds"; fIgnore = "complex,print,max,len" }, "test/ign")
-	run(t, func() { fMode = "ds"; fField = true }, "test/syncmap")
+	run(t, func() { fModes = modeSet{declare, shadow} }, "test/foo")
+	run(t, func() { fModes = modeSet{declare, shadow} }, "test/testfiles")
+	run(t, func() { fModes = modeSet{declare, shadow}; fField = true }, "test/field")
+	run(t, func() { fModes = modeSet{declare, shadow}; fPkgLevel = true }, "test/pkglevel")
+	run(t, func() { fModes = modeSet{declare, shadow}; fIgnore = "complex,print,max,len" }, "test/ign")
+	run(t, func() { fModes = modeSet{declare, shadow}; fField = true }, "test/syncmap")
 	run(t, func() {}, "test/readmedoc/...")
 }

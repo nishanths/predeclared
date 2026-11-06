@@ -58,21 +58,21 @@ import (
 )
 
 var (
-	fMode     = string(shadow)
+	fModes    = modeSet{shadow}
 	fIgnore   = ""
 	fPkgLevel = false
 	fField    = false
 )
 
 func resetFlags() {
-	fMode = string(shadow)
+	fModes = modeSet{shadow}
 	fIgnore = ""
 	fPkgLevel = false
 	fField = false
 }
 
 func init() {
-	Analyzer.Flags.StringVar(&fMode, "mode", fMode, "select the categories of issues to report, any subset of \"ds\"")
+	Analyzer.Flags.Var(&fModes, "mode", "select the categories of issues to report, subset of the letters in \"ds\"")
 	Analyzer.Flags.StringVar(&fIgnore, "ignore", fIgnore, "ignore these predeclared identifiers, comma-separated list")
 	Analyzer.Flags.BoolVar(&fPkgLevel, "pkglevel", fPkgLevel, "analyze package-level declarations and import declarations only")
 	Analyzer.Flags.BoolVar(&fField, "q", fField, "analyze field names and method names")
@@ -82,6 +82,36 @@ var Analyzer = &analysis.Analyzer{
 	Name: "predeclared",
 	Doc:  "find declarations that shadow Go's predeclared identifiers",
 	Run:  run,
+}
+
+// modeSet represents a set of mode values.
+// It also implements flag.Value.
+type modeSet []mode
+
+func (m *modeSet) String() string {
+	var buf strings.Builder
+	for _, v := range *m {
+		buf.WriteRune(rune(v))
+	}
+	return buf.String()
+}
+
+func (m *modeSet) Set(arg string) error {
+	if arg == "" {
+		return errors.New("empty string")
+	}
+	for _, letter := range arg {
+		switch v := mode(letter); v {
+		case declare, shadow:
+			if !slices.Contains(*m, v) {
+				*m = append(*m, v)
+			}
+		default:
+			return fmt.Errorf("invalid letter %c", v)
+		}
+	}
+	slices.Sort(*m)
+	return nil
 }
 
 type mode rune
@@ -99,13 +129,8 @@ func run(pass *analysis.Pass) (any, error) {
 		}
 	}
 
-	modes, err := parseModes(fMode)
-	if err != nil {
-		return nil, fmt.Errorf("invalid value for flag -mode: %s", err)
-	}
-
 	cfg := config{
-		modes:        modes,
+		modes:        fModes,
 		pkgLevelOnly: fPkgLevel,
 		checkFields:  fField,
 		ignore:       ignore,
@@ -114,25 +139,6 @@ func run(pass *analysis.Pass) (any, error) {
 		check(pass, &cfg, file)
 	}
 	return nil, nil
-}
-
-func parseModes(s string) ([]mode, error) {
-	if s == "" {
-		return nil, errors.New("empty string")
-	}
-	var ret []mode
-	for _, v := range s {
-		switch v := mode(v); v {
-		case declare, shadow:
-			if !slices.Contains(ret, v) {
-				ret = append(ret, v)
-			}
-		default:
-			return nil, fmt.Errorf("invalid letter %c", v)
-		}
-	}
-	slices.Sort(ret)
-	return ret, nil
 }
 
 func messagePrefix(m mode) string {
