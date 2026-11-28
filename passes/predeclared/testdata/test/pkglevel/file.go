@@ -13,7 +13,6 @@ type (
 	complex struct{} // want "^complex: shadows predeclared identifier$" "^complex: same name as predeclared identifier$"
 )
 
-var nil = func() {}        // want "^nil: shadows predeclared identifier$" "^nil: same name as predeclared identifier$"
 func copy(dst, src string) {} // want "^copy: shadows predeclared identifier$" "^copy: same name as predeclared identifier$"
 
 func f1() {
@@ -35,6 +34,8 @@ type t1 byte
 
 func (byte *t1) m1() {}
 func (t *t1) byte()  {}
+
+var nil = func() {} // want "^nil: shadows predeclared identifier$" "^nil: same name as predeclared identifier$"
 
 // suppress "imported and not used" compile errors
 var _ = clear.X

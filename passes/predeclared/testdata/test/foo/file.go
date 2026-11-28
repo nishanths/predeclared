@@ -4,8 +4,6 @@
 package rune
 
 import (
-	"math/rand/v2"
-
 	"test/miscpkgs/comparable"        // want "^comparable: shadows predeclared identifier$" "^comparable: same name as predeclared identifier$"
 	_ "test/miscpkgs/comparable"      // OK
 	cmprbl "test/miscpkgs/comparable" // OK
@@ -18,7 +16,6 @@ type (
 	complex struct{} // want "^complex: shadows predeclared identifier$" "^complex: same name as predeclared identifier$"
 )
 
-var nil = func() {}        // want "^nil: shadows predeclared identifier$" "^nil: same name as predeclared identifier$"
 func copy(dst, src string) {} // want "^copy: shadows predeclared identifier$" "^copy: same name as predeclared identifier$"
 
 func f1() {
@@ -62,16 +59,21 @@ normal:
 
 // multi-level shadow.
 func f3() {
-	// Note: No 'shadow' diagnostic. The name 'nil' exists
-	// in ancestor scopes and is not the predeclared identifier.
-	// See the earlier 'nil' declaration.
-	nil := 0 // want "^nil: same name as predeclared identifier$"
+	// Note: No 'shadow' diagnostics here.
+	// An object with name 'nil' is declared in ancestor
+	// scopes. See the file-level 'nil' declaration. Thus the
+	// following declaration here does not shadow the
+	// predeclared identifier.
+	// Ditto for name 'comparable', which is the package name
+	// of an imported package.
+	nil := 0        // want "^nil: same name as predeclared identifier$"
+	comparable := 0 // want "^comparable: same name as predeclared identifier$"
 
-	if randeven() {
+	if cond() {
 		const iota = 9000 // want "^iota: shadows predeclared identifier$" "^iota: same name as predeclared identifier$"
 	}
 	const iota = 9999 // want "^iota: shadows predeclared identifier$" "^iota: same name as predeclared identifier$"
-	if randeven() {
+	if cond() {
 		// Note: no 'shadow' diagnostic here.
 		// The following declaration does not shadow the
 		// predeclared identifier. It shadows the earlier
@@ -79,12 +81,12 @@ func f3() {
 		const iota = 10000 // want "^iota: same name as predeclared identifier$"
 	}
 
-	if randeven() {
+	if cond() {
 		new := 2 // want "^new: shadows predeclared identifier$" "^new: same name as predeclared identifier$"
 		_ = new
 	}
 	new := 1 // want "^new: shadows predeclared identifier$" "^new: same name as predeclared identifier$"
-	if randeven() {
+	if cond() {
 		new := 3 // want "^new: same name as predeclared identifier$"
 		new = 4
 		_ = new
@@ -92,6 +94,7 @@ func f3() {
 
 	// suppress "declared and not used" compile errors.
 	_ = nil
+	_ = comparable
 	_ = new
 }
 
@@ -105,7 +108,7 @@ func f5[error int32]() { // want "^error: shadows predeclared identifier$" "^err
 		g func() error
 	}
 }
-func f6() (true bool) { return randeven() } // want "^true: shadows predeclared identifier$" "^true: same name as predeclared identifier$"
+func f6() (true bool) { return cond() } // want "^true: shadows predeclared identifier$" "^true: same name as predeclared identifier$"
 
 // variable in type switch header.
 func f7() {
@@ -168,7 +171,9 @@ func _() {
 	var _ interface{ new() any }
 }
 
-func randeven() bool { return rand.Int()%2 == 0 }
+var nil = func() {} // want "^nil: shadows predeclared identifier$" "^nil: same name as predeclared identifier$"
+
+func cond() bool { return true }
 
 // suppress "imported and not used" compile errors
 var _ = clear.X
