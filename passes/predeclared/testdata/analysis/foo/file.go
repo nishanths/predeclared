@@ -171,6 +171,11 @@ func _() {
 	var _ interface{ new() any }
 }
 
+// anonymous function parameters, results, receiver.
+func (complex) m(int8, float64) (uintptr, int32) {
+	return 0, 0
+}
+
 var nil = func() {} // want "^nil: shadows predeclared identifier$" "^nil: same name as predeclared identifier$"
 
 func cond() bool { return true }
