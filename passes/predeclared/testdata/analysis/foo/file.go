@@ -4,10 +4,10 @@
 package rune
 
 import (
-	"test/miscpkgs/comparable"        // want "^comparable: shadows predeclared identifier$" "^comparable: same name as predeclared identifier$"
-	_ "test/miscpkgs/comparable"      // OK
-	cmprbl "test/miscpkgs/comparable" // OK
-	clear "test/miscpkgs/f"           // want "^clear: shadows predeclared identifier$" "^clear: same name as predeclared identifier$"
+	"test/analysis/miscpkgs/comparable"        // want "^comparable: shadows predeclared identifier$" "^comparable: same name as predeclared identifier$"
+	_ "test/analysis/miscpkgs/comparable"      // OK
+	cmprbl "test/analysis/miscpkgs/comparable" // OK
+	clear "test/analysis/miscpkgs/simple"      // want "^clear: shadows predeclared identifier$" "^clear: same name as predeclared identifier$"
 )
 
 const complex128 = 0 // want "^complex128: shadows predeclared identifier$" "^complex128: same name as predeclared identifier$"

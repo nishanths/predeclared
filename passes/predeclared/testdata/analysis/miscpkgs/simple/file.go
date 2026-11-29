@@ -1,3 +1,3 @@
-package f
+package simple
 
 var X = struct{}{}
